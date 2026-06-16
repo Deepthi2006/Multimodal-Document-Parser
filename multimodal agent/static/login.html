@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login – Multimodal Agent</title>
+<style>
+body {
+  background:#020617; color:#e5e7eb; font-family:sans-serif;
+  display:flex; height:100vh; justify-content:center; align-items:center;
+}
+.box {
+  background:#0b1120; padding:30px; width:330px; border-radius:14px;
+  border:1px solid #1f2937; text-align:center;
+}
+input {
+  width:100%; padding:10px; margin:8px 0; border-radius:8px;
+  border:1px solid #1f2937; background:#020617; color:white;
+}
+button {
+  width:100%; padding:10px; margin-top:10px; border-radius:8px;
+  background:#22c55e; color:#020617; border:none; cursor:pointer;
+}
+button:hover { background:#16a34a; }
+select {
+  width:100%; padding:10px; background:#020617; border:1px solid #1f2937;
+  color:white; border-radius:8px; margin:8px 0;
+}
+.error { color:#f97373; font-size:0.9rem; height:1.2em; }
+.link { color:#4ade80; cursor:pointer; font-size:0.9rem; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Login</h2>
+
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+
+  <div class="error" id="loginErr"></div>
+
+  <p class="link" onclick="showRegister()">Create an Account</p>
+
+  <div id="registerBox" style="display:none;">
+      <h3>Create Account</h3>
+      <input id="regUser" placeholder="Username">
+      <input id="regPass" type="password" placeholder="Password">
+      <select id="regRole">
+        <option value="developer">Developer</option>
+        <option value="qa">QA</option>
+        <option value="manager">Manager</option>
+      </select>
+      <button onclick="register()">Register</button>
+      <div class="error" id="regErr"></div>
+      <p class="link" onclick="hideRegister()">Back to Login</p>
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+function showRegister(){ document.getElementById("registerBox").style.display="block"; }
+function hideRegister(){ document.getElementById("registerBox").style.display="none"; }
+
+async function login(){
+  let u=document.getElementById("username").value.trim();
+  let p=document.getElementById("password").value.trim();
+  let err=document.getElementById("loginErr");
+  err.textContent="";
+
+  let r=await fetch(API+"/login",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({username:u,password:p})
+  });
+
+  let d=await r.json();
+  if(!r.ok){ err.textContent=d.detail; return; }
+
+  localStorage.setItem("sessionToken",d.token);
+  localStorage.setItem("username",d.username);
+  localStorage.setItem("role",d.role);
+
+  window.location="main.html";
+}
+
+async function register(){
+  let u=document.getElementById("regUser").value.trim();
+  let p=document.getElementById("regPass").value.trim();
+  let role=document.getElementById("regRole").value;
+  let err=document.getElementById("regErr");
+  err.textContent="";
+
+  let r=await fetch(API+"/register",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({username:u,password:p,role})
+  });
+
+  let d=await r.json();
+  if(!r.ok){ err.textContent=d.detail; return; }
+
+  localStorage.setItem("sessionToken",d.token);
+  localStorage.setItem("username",d.username);
+  localStorage.setItem("role",d.role);
+
+  window.location="main.html";
+}
+</script>
+
+</body>
+</html>

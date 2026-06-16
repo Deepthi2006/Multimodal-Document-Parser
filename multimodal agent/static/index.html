@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Multimodal Document Agent - Software Team</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #0b1120;
+      --bg-input: #020617;
+      --accent: #22c55e;
+      --accent-soft: #4ade80;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #f97373;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #111827 0, #020617 60%);
+      color: var(--text-main);
+    }
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    header span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid var(--accent-soft);
+      color: var(--accent-soft);
+      white-space: nowrap;
+    }
+    .auth {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .auth input, .auth select {
+      background: var(--bg-input);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      outline: none;
+    }
+    .auth button {
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--accent);
+      transition: 0.15s;
+    }
+    .auth button.primary {
+      background: var(--accent);
+      color: #020617;
+      border-color: var(--accent);
+    }
+    .auth button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+    }
+    .user-label {
+      color: var(--accent-soft);
+      font-weight: 500;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 14px;
+      flex: 1;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .subtext {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    input[type="file"], select, input[type="text"] {
+      background: var(--bg-input);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-soft);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.3);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #020617;
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    button.primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+    }
+    .status {
+      font-size: 0.8rem;
+      min-height: 1.2em;
+    }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--accent-soft); }
+    .section-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+    .box {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      font-size: 0.85rem;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row > * { flex: 1; }
+    .small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .chat-box {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+    }
+    .msg {
+      display: flex;
+    }
+    .msg.user { justify-content: flex-end; }
+    .msg.assistant { justify-content: flex-start; }
+    .bubble {
+      max-width: 80%;
+      padding: 8px 10px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+    }
+    .msg.user .bubble {
+      background: var(--accent);
+      color: #020617;
+      border-bottom-right-radius: 2px;
+    }
+    .msg.assistant .bubble {
+      background: #0b1120;
+      color: var(--text-main);
+      border-bottom-left-radius: 2px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .chat-input-row input {
+      flex: 1;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .auth { flex-wrap: wrap; }
+    }
+    footer {
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Multimodal Document Agent</h1>
+        <span>For software teams · PDFs + images · RAG + consistency checks</span>
+      </div>
+      <div class="auth" id="authArea">
+        <input type="text" id="username" placeholder="Username" />
+        <input type="password" id="password" placeholder="Password" />
+        <select id="roleSelect">
+          <option value="developer">Developer</option>
+          <option value="qa">QA</option>
+          <option value="manager">Manager</option>
+        </select>
+        <button class="primary" id="registerBtn">Register</button>
+        <button id="loginBtn">Login</button>
+      </div>
+      <div class="auth" id="userArea" style="display:none;">
+        <span class="user-label" id="userLabel"></span>
+        <button id="logoutBtn">Logout</button>
+      </div>
+      <div class="badge">Dark mode · Groq · Pinecone</div>
+    </header>
+
+    <main>
+      <!-- LEFT: Documents, upload, summary, analysis -->
+      <section class="card">
+        <h2>Documents &amp; Analysis</h2>
+        <div class="subtext">
+          Upload multiple PDFs and images. The system will OCR images, summarize content,
+          and check for inconsistencies like critical-level mismatches.
+        </div>
+
+        <div class="row">
+          <select id="docSelect">
+            <option value="">No document selected</option>
+          </select>
+          <span class="small" id="docCount">0 documents</span>
+        </div>
+
+        <div class="row">
+          <input type="file" id="fileInput" />
+          <button class="primary" id="uploadBtn">Upload &amp; Analyze</button>
+        </div>
+
+        <div id="uploadStatus" class="status"></div>
+
+        <div>
+          <div class="section-label">Summary (per document)</div>
+          <div id="summaryBox" class="box">No document loaded.</div>
+        </div>
+
+        <div>
+          <div class="section-label">Image / Consistency Analysis</div>
+          <div id="analysisBox" class="box">
+            No analysis yet. Upload a document with text images or dashboards to see checks.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Chat + Compare -->
+      <section class="card">
+        <h2>Chat &amp; Document Comparison</h2>
+        <div class="subtext">
+          Ask questions about the selected document, or compare multiple documents
+          (e.g. requirements vs test plan vs report).
+        </div>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div class="chat-input-row">
+          <input type="text" id="questionInput" placeholder="Ask about the selected document..." />
+          <button class="primary" id="sendBtn">Send</button>
+        </div>
+        <div id="chatStatus" class="status"></div>
+
+        <div>
+          <div class="section-label">Compare Documents</div>
+          <div class="small">
+            Select two or more documents and click Compare to see similarities, differences,
+            and warnings about conflicting values.
+          </div>
+          <div class="row">
+            <select id="compareSelect" multiple size="4"></select>
+          </div>
+          <div style="margin-top:6px;">
+            <button class="primary" id="compareBtn">Compare Selected</button>
+          </div>
+          <div id="compareStatus" class="status"></div>
+          <div id="compareBox" class="box">No comparison run yet.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Local demo only · No real security · Focused on demonstrating full-stack AI skills for software industry.
+    </footer>
+  </div>
+
+  <script>
+    const API_BASE = "";
+
+    // Auth elements
+    const authArea = document.getElementById("authArea");
+    const userArea = document.getElementById("userArea");
+    const userLabel = document.getElementById("userLabel");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const roleSelect = document.getElementById("roleSelect");
+    const registerBtn = document.getElementById("registerBtn");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    // Docs UI
+    const docSelect = document.getElementById("docSelect");
+    const docCount = document.getElementById("docCount");
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const summaryBox = document.getElementById("summaryBox");
+    const analysisBox = document.getElementById("analysisBox");
+
+    // Chat UI
+    const chatBox = document.getElementById("chatBox");
+    const questionInput = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chatStatus = document.getElementById("chatStatus");
+
+    // Compare UI
+    const compareSelect = document.getElementById("compareSelect");
+    const compareBtn = document.getElementById("compareBtn");
+    const compareStatus = document.getElementById("compareStatus");
+    const compareBox = document.getElementById("compareBox");
+
+    function getToken() {
+      return localStorage.getItem("sessionToken") || "";
+    }
+    function getUsername() {
+      return localStorage.getItem("username") || "";
+    }
+    function getRole() {
+      return localStorage.getItem("role") || "";
+    }
+
+    function setSession(token, username, role) {
+      if (token) {
+        localStorage.setItem("sessionToken", token);
+        localStorage.setItem("username", username);
+        localStorage.setItem("role", role);
+      } else {
+        localStorage.clear();
+      }
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const token = getToken();
+      const username = getUsername();
+      const role = getRole();
+
+      if (token && username) {
+        authArea.style.display = "none";
+        userArea.style.display = "flex";
+        userLabel.textContent = `${username} (${role})`;
+        loadDocuments();
+      } else {
+        authArea.style.display = "flex";
+        userArea.style.display = "none";
+        userLabel.textContent = "";
+        docSelect.innerHTML = '<option value="">No document selected</option>';
+        compareSelect.innerHTML = "";
+        docCount.textContent = "0 documents";
+        summaryBox.textContent = "No document loaded.";
+        analysisBox.textContent = "No analysis yet.";
+        chatBox.innerHTML = "";
+        compareBox.textContent = "No comparison run yet.";
+      }
+    }
+
+    function addMessage(role, text) {
+      const row = document.createElement("div");
+      row.className = "msg " + role;
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function authRequest(path, body) {
+      const res = await fetch(API_BASE + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || "Auth error");
+      }
+      return data;
+    }
+
+    async function loadDocuments() {
+      const token = getToken();
+      if (!token) return;
+
+      try {
+        const res = await fetch(API_BASE + "/documents", {
+          headers: { "X-Session-Token": token },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to fetch documents");
+        }
+
+        const docs = data.documents || [];
+
+        docSelect.innerHTML = "";
+        compareSelect.innerHTML = "";
+
+        if (!docs.length) {
+          docSelect.innerHTML = '<option value="">No document uploaded yet</option>';
+          docCount.textContent = "0 documents";
+          summaryBox.textContent = "No document loaded.";
+          analysisBox.textContent = "No analysis yet.";
+          return;
+        }
+
+        docs.forEach((d) => {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          opt.textContent = d.name;
+          docSelect.appendChild(opt);
+
+          const opt2 = document.createElement("option");
+          opt2.value = d.id;
+          opt2.textContent = d.name;
+          compareSelect.appendChild(opt2);
+        });
+
+        docCount.textContent = docs.length + " document" + (docs.length > 1 ? "s" : "");
+
+        const activeId = docSelect.value || docs[0].id;
+        docSelect.value = activeId;
+
+        const current = docs.find((d) => d.id === activeId);
+        if (current) {
+          summaryBox.textContent = current.summary || "(No summary yet; upload again if needed.)";
+        }
+      } catch (err) {
+        console.error(err);
+        uploadStatus.textContent = "Error loading documents: " + err.message;
+        uploadStatus.className = "status error";
+      }
+    }
+
+    // Auth handlers
+    registerBtn.onclick = async () => {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      const role = roleSelect.value;
+
+      if (!username || !password) {
+        alert("Enter username and password");
+        return;
+      }
+
+      try {
+        const data = await authRequest("/register", { username, password, role });
+        setSession(data.token, data.username, data.role);
+      } catch (err) {
+        alert("Register failed: " + err.message);
+      }
+    };
+
+    loginBtn.onclick = async () => {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!username || !password) {
+        alert("Enter username and password");
+        return;
+      }
+
+      try {
+        const data = await authRequest("/login", { username, password });
+        setSession(data.token, data.username, data.role);
+      } catch (err) {
+        alert("Login failed: " + err.message);
+      }
+    };
+
+    logoutBtn.onclick = () => {
+      setSession("", "", "");
+    };
+
+    // Upload handler
+    uploadBtn.onclick = async () => {
+      const token = getToken();
+      if (!token) {
+        alert("Please login first.");
+        return;
+      }
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Choose a PDF or image file.");
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      uploadStatus.textContent = "Uploading & analyzing...";
+      uploadStatus.className = "status";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch(API_BASE + "/upload", {
+          method: "POST",
+          headers: { "X-Session-Token": token },
+          body: formData,
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Upload failed");
+        }
+
+        uploadStatus.textContent = "Analyzed: " + data.doc_name;
+        uploadStatus.className = "status ok";
+
+        summaryBox.textContent = data.summary || "(No summary returned)";
+        analysisBox.textContent = data.analysis || "(No analysis returned)";
+
+        await loadDocuments();
+        if (data.doc_id) {
+          docSelect.value = data.doc_id;
+        }
+      } catch (err) {
+        console.error(err);
+        uploadStatus.textContent = "Error: " + err.message;
+        uploadStatus.className = "status error";
+        summaryBox.textContent = "Error during summarization.";
+        analysisBox.textContent = "Error during image/consistency analysis.";
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    };
+
+    // When doc selection changes, reload docs metadata
+    docSelect.onchange = async () => {
+      await loadDocuments();
+    };
+
+    // Chat handler
+    sendBtn.onclick = async () => {
+      const token = getToken();
+      if (!token) {
+        alert("Please login first.");
+        return;
+      }
+      const docId = docSelect.value;
+      if (!docId) {
+        alert("Select or upload a document first.");
+        return;
+      }
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      addMessage("user", question);
+      questionInput.value = "";
+      sendBtn.disabled = true;
+      chatStatus.textContent = "Thinking...";
+
+      try {
+        const res = await fetch(API_BASE + "/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Session-Token": token,
+          },
+          body: JSON.stringify({ doc_id: docId, question }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Chat failed");
+        }
+
+        addMessage("assistant", data.answer || "(No answer)");
+        chatStatus.textContent = "";
+      } catch (err) {
+        console.error(err);
+        addMessage("assistant", "Error: " + err.message);
+        chatStatus.textContent = "Error: " + err.message;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    };
+
+    questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        sendBtn.click();
+      }
+    });
+
+    // Compare docs handler
+    compareBtn.onclick = async () => {
+      const token = getToken();
+      if (!token) {
+        alert("Please login first.");
+        return;
+      }
+      const selected = Array.from(compareSelect.selectedOptions).map((o) => o.value);
+      if (selected.length < 2) {
+        alert("Select at least two documents to compare.");
+        return;
+      }
+
+      compareBtn.disabled = true;
+      compareStatus.textContent = "Comparing documents...";
+      compareStatus.className = "status";
+
+      try {
+        const res = await fetch(API_BASE + "/compare", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Session-Token": token,
+          },
+          body: JSON.stringify({ doc_ids: selected }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Compare failed");
+        }
+
+        compareBox.textContent = data.report || "(No comparison result)";
+        compareStatus.textContent = "Comparison complete.";
+        compareStatus.className = "status ok";
+      } catch (err) {
+        console.error(err);
+        compareStatus.textContent = "Error: " + err.message;
+        compareStatus.className = "status error";
+        compareBox.textContent = "Error while comparing documents.";
+      } finally {
+        compareBtn.disabled = false;
+      }
+    };
+
+    // Init
+    updateAuthUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+Flask==3.0.3
+flask-cors==4.0.1
+python-dotenv==1.0.1
+
+# LLM client (you already use Groq in llm_client.py)
+groq==0.11.0
+
+# PDF / OCR stack (you likely already have something like this)
+PyPDF2==3.0.1
+pillow==10.4.0
+pytesseract==0.3.13
+
+# Vector DB / RAG
+pinecone==8.0.0
+sentence-transformers==3.0.1
+
+# Security / “blockchain” style anchoring
+cryptography==43.0.1
+argon2-cffi==23.1.0
